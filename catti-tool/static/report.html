@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学习报告 - CATTI二级笔译备考助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="text-white font-sans">
+    <!-- 顶部导航 -->
+    <nav class="glass sticky top-0 z-50 px-6 py-4">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <a href="/" class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                        <span class="text-xl">📝</span>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg">CATTI二级笔译</h1>
+                        <p class="text-xs text-gray-400">备考助手</p>
+                    </div>
+                </a>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="/" class="px-4 py-2 rounded-lg hover:bg-white/10 text-gray-300 text-sm transition">← 返回</a>
+                <a href="/practice" class="px-4 py-2 rounded-lg bg-blue-500/20 text-blue-400 text-sm">练习</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <main class="max-w-6xl mx-auto px-6 py-8">
+        <!-- 报告头部 -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold mb-2 flex items-center gap-3">
+                <span>📊</span>
+                <span class="gradient-text">学习报告</span>
+            </h2>
+            <p class="text-gray-400">追踪你的进步，发现薄弱环节</p>
+        </div>
+
+        <!-- 切换标签 -->
+        <div class="flex gap-4 mb-6">
+            <button id="tab-daily" onclick="switchTab('daily')" class="px-6 py-2 rounded-lg bg-blue-500/20 text-blue-400 font-bold">
+                今日报告
+            </button>
+            <button id="tab-weekly" onclick="switchTab('weekly')" class="px-6 py-2 rounded-lg bg-white/10 text-gray-400 hover:bg-white/20 transition">
+                本周报告
+            </button>
+        </div>
+
+        <!-- 今日报告 -->
+        <div id="report-daily">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- 总练习数 -->
+                <div class="glass rounded-2xl p-6 card-hover transition-all duration-300">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-4xl">📝</span>
+                        <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 text-xs">今日</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-1">今日练习</p>
+                    <p class="text-3xl font-bold"><span id="daily-total">0</span> <span class="text-lg text-gray-500">篇</span></p>
+                </div>
+
+                <!-- 平均分 -->
+                <div class="glass rounded-2xl p-6 card-hover transition-all duration-300">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-4xl">🎯</span>
+                        <span class="px-3 py-1 rounded-full bg-green-500/20 text-green-400 text-xs">得分</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-1">平均得分</p>
+                    <p class="text-3xl font-bold text-green-400"><span id="daily-avg">--</span> <span class="text-lg text-gray-500">分</span></p>
+                </div>
+
+                <!-- 连续天数 -->
+                <div class="glass rounded-2xl p-6 card-hover transition-all duration-300">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-4xl">🔥</span>
+                        <span class="px-3 py-1 rounded-full bg-orange-500/20 text-orange-400 text-xs">坚持</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-1">连续学习</p>
+                    <p class="text-3xl font-bold text-orange-400"><span id="daily-streak">0</span> <span class="text-lg text-gray-500">天</span></p>
+                </div>
+            </div>
+
+            <!-- 错误分布 -->
+            <div class="glass rounded-2xl p-6 mb-6">
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    <span>📈</span>
+                    <span>今日错误分布</span>
+                </h3>
+                <div id="daily-error-chart" class="max-w-md mx-auto">
+                    <canvas id="errorChart"></canvas>
+                </div>
+                <div id="daily-no-error" class="hidden text-center py-12">
+                    <span class="text-5xl mb-3 block">🎉</span>
+                    <p class="text-xl text-gray-400">太棒了！今日无错误</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 本周报告 -->
+        <div id="report-weekly" class="hidden">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <!-- 总练习数 -->
+                <div class="glass rounded-2xl p-6 card-hover transition-all duration-300">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-4xl">📚</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-1">本周练习</p>
+                    <p class="text-3xl font-bold"><span id="weekly-total">0</span> <span class="text-lg text-gray-500">篇</span></p>
+                </div>
+
+                <!-- 平均分 -->
+                <div class="glass rounded-2xl p-6 card-hover transition-all duration-300">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-4xl">⭐</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-1">平均得分</p>
+                    <p class="text-3xl font-bold text-purple-400"><span id="weekly-avg">--</span> <span class="text-lg text-gray-500">分</span></p>
+                </div>
+
+                <!-- 最高分 -->
+                <div class="glass rounded-2xl p-6 card-hover transition-all duration-300">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-4xl">🏆</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-1">最高得分</p>
+                    <p class="text-3xl font-bold text-yellow-400"><span id="weekly-max">--</span> <span class="text-lg text-gray-500">分</span></p>
+                </div>
+
+                <!-- 最弱项 -->
+                <div class="glass rounded-2xl p-6 card-hover transition-all duration-300">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-4xl">⚠️</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-1">最弱环节</p>
+                    <p id="weekly-weak" class="text-xl font-bold text-red-400">--</p>
+                </div>
+            </div>
+
+            <!-- 四维雷达图 -->
+            <div class="glass rounded-2xl p-6 mb-6">
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    <span>🎯</span>
+                    <span>能力雷达图</span>
+                </h3>
+                <div class="max-w-md mx-auto">
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+
+            <!-- 错误类型趋势 -->
+            <div class="glass rounded-2xl p-6 mb-6">
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    <span>📊</span>
+                    <span>错误类型分布</span>
+                </h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-red-500/10 rounded-xl p-4 text-center border border-red-500/30">
+                        <p class="text-2xl mb-1">🔴</p>
+                        <p class="text-gray-400 text-xs mb-1">长难句</p>
+                        <p id="error-long" class="text-xl font-bold text-red-400">0</p>
+                    </div>
+                    <div class="bg-yellow-500/10 rounded-xl p-4 text-center border border-yellow-500/30">
+                        <p class="text-2xl mb-1">🟡</p>
+                        <p class="text-gray-400 text-xs mb-1">中式表达</p>
+                        <p id="error-chinese" class="text-xl font-bold text-yellow-400">0</p>
+                    </div>
+                    <div class="bg-green-500/10 rounded-xl p-4 text-center border border-green-500/30">
+                        <p class="text-2xl mb-1">🟢</p>
+                        <p class="text-gray-400 text-xs mb-1">用词术语</p>
+                        <p id="error-term" class="text-xl font-bold text-green-400">0</p>
+                    </div>
+                    <div class="bg-purple-500/10 rounded-xl p-4 text-center border border-purple-500/30">
+                        <p class="text-2xl mb-1">🟣</p>
+                        <p class="text-gray-400 text-xs mb-1">逻辑混乱</p>
+                        <p id="error-logic" class="text-xl font-bold text-purple-400">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 改进建议 -->
+            <div class="glass rounded-2xl p-6">
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    <span>💡</span>
+                    <span>本周改进建议</span>
+                </h3>
+                <div id="suggestions" class="space-y-3">
+                    <!-- 动态填充 -->
+                </div>
+                <div id="no-suggestions" class="hidden text-center py-8">
+                    <span class="text-4xl mb-2 block">🎊</span>
+                    <p class="text-gray-400">表现优异！继续保持</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // 全局变量
+        let errorChart = null;
+        let radarChart = null;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDailyReport();
+        });
+
+        // 切换标签
+        function switchTab(tab) {
+            const dailyTab = document.getElementById('tab-daily');
+            const weeklyTab = document.getElementById('tab-weekly');
+            const dailyReport = document.getElementById('report-daily');
+            const weeklyReport = document.getElementById('report-weekly');
+
+            if (tab === 'daily') {
+                dailyTab.className = 'px-6 py-2 rounded-lg bg-blue-500/20 text-blue-400 font-bold';
+                weeklyTab.className = 'px-6 py-2 rounded-lg bg-white/10 text-gray-400 hover:bg-white/20 transition';
+                dailyReport.classList.remove('hidden');
+                weeklyReport.classList.add('hidden');
+                loadDailyReport();
+            } else {
+                dailyTab.className = 'px-6 py-2 rounded-lg bg-white/10 text-gray-400 hover:bg-white/20 transition';
+                weeklyTab.className = 'px-6 py-2 rounded-lg bg-purple-500/20 text-purple-400 font-bold';
+                dailyReport.classList.add('hidden');
+                weeklyReport.classList.remove('hidden');
+                loadWeeklyReport();
+            }
+        }
+
+        // 加载每日报告
+        async function loadDailyReport() {
+            try {
+                const res = await fetch('/api/report/daily');
+                const data = await res.json();
+
+                if (!data.has_practice) {
+                    document.getElementById('daily-total').textContent = '0';
+                    document.getElementById('daily-avg').textContent = '--';
+                    document.getElementById('daily-streak').textContent = '0';
+                    document.getElementById('daily-no-error').classList.remove('hidden');
+                    return;
+                }
+
+                document.getElementById('daily-total').textContent = data.total_practices;
+                document.getElementById('daily-avg').textContent = data.avg_score || '--';
+                document.getElementById('daily-streak').textContent = data.streak || 0;
+
+                // 绘制错误分布图
+                const stats = data.error_stats || {};
+                const hasErrors = Object.values(stats).some(v => v > 0);
+
+                if (hasErrors) {
+                    document.getElementById('daily-no-error').classList.add('hidden');
+                    document.getElementById('daily-error-chart').classList.remove('hidden');
+
+                    if (errorChart) errorChart.destroy();
+
+                    const ctx = document.getElementById('errorChart').getContext('2d');
+                    errorChart = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['长难句', '中式表达', '用词术语', '逻辑混乱'],
+                            datasets: [{
+                                data: [
+                                    stats['长难句'] || 0,
+                                    stats['中式表达'] || 0,
+                                    stats['用词术语'] || 0,
+                                    stats['逻辑混乱'] || 0
+                                ],
+                                backgroundColor: [
+                                    '#ef4444',
+                                    '#f59e0b',
+                                    '#22c55e',
+                                    '#8b5cf6'
+                                ]
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: { color: '#9ca3af' }
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    document.getElementById('daily-no-error').classList.remove('hidden');
+                    document.getElementById('daily-error-chart').classList.add('hidden');
+                }
+
+            } catch (err) {
+                console.error('加载每日报告失败:', err);
+            }
+        }
+
+        // 加载每周报告
+        async function loadWeeklyReport() {
+            try {
+                const res = await fetch('/api/report/weekly');
+                const data = await res.json();
+
+                if (!data.has_practice) {
+                    document.getElementById('weekly-total').textContent = '0';
+                    document.getElementById('weekly-avg').textContent = '--';
+                    document.getElementById('weekly-max').textContent = '--';
+                    document.getElementById('weekly-weak').textContent = '--';
+                    return;
+                }
+
+                document.getElementById('weekly-total').textContent = data.total_practices;
+                document.getElementById('weekly-avg').textContent = data.avg_score || '--';
+                document.getElementById('weekly-weak').textContent = data.weakest_area || '--';
+
+                // 获取最高分
+                const recentRes = await fetch('/api/daily');
+                const recentData = await recentRes.json();
+                if (recentData.submissions && recentData.submissions.length > 0) {
+                    const maxScore = Math.max(...recentData.submissions.map(s => s.total_score || 0));
+                    document.getElementById('weekly-max').textContent = maxScore || '--';
+                }
+
+                // 绘制雷达图
+                if (data.avg_dimensions) {
+                    if (radarChart) radarChart.destroy();
+
+                    const ctx = document.getElementById('radarChart').getContext('2d');
+                    radarChart = new Chart(ctx, {
+                        type: 'radar',
+                        data: {
+                            labels: ['准确性', '流畅性', '逻辑性', '规范性'],
+                            datasets: [{
+                                label: '本周平均',
+                                data: [
+                                    data.avg_dimensions.accuracy || 0,
+                                    data.avg_dimensions.fluency || 0,
+                                    data.avg_dimensions.logic || 0,
+                                    data.avg_dimensions.format || 0
+                                ],
+                                backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                                borderColor: '#8b5cf6',
+                                borderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: {
+                                r: {
+                                    beginAtZero: true,
+                                    max: 100,
+                                    ticks: {
+                                        stepSize: 20,
+                                        color: '#9ca3af'
+                                    },
+                                    grid: {
+                                        color: 'rgba(255, 255, 255, 0.1)'
+                                    },
+                                    angleLines: {
+                                        color: 'rgba(255, 255, 255, 0.1)'
+                                    },
+                                    pointLabels: {
+                                        color: '#9ca3af'
+                                    }
+                                }
+                            },
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // 错误类型统计
+                const stats = data.error_stats || {};
+                document.getElementById('error-long').textContent = stats['长难句'] || 0;
+                document.getElementById('error-chinese').textContent = stats['中式表达'] || 0;
+                document.getElementById('error-term').textContent = stats['用词术语'] || 0;
+                document.getElementById('error-logic').textContent = stats['逻辑混乱'] || 0;
+
+                // 改进建议
+                const suggestionsEl = document.getElementById('suggestions');
+                const noSuggestionsEl = document.getElementById('no-suggestions');
+
+                if (data.suggestions && data.suggestions.length > 0) {
+                    suggestionsEl.innerHTML = data.suggestions.map(s => `
+                        <div class="flex items-start gap-3 bg-blue-500/10 rounded-lg p-4">
+                            <span class="text-blue-400">→</span>
+                            <p class="text-gray-300">${s}</p>
+                        </div>
+                    `).join('');
+                    noSuggestionsEl.classList.add('hidden');
+                } else {
+                    suggestionsEl.innerHTML = '';
+                    noSuggestionsEl.classList.remove('hidden');
+                }
+
+            } catch (err) {
+                console.error('加载每周报告失败:', err);
+            }
+        }
+    </script>
+</body>
+</html>

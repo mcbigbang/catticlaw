@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日练习 - CATTI二级笔译备考助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        textarea {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            resize: none;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #60a5fa;
+        }
+        .timer {
+            font-family: 'Courier New', monospace;
+            font-size: 1.5rem;
+        }
+        .error-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-right: 4px;
+        }
+        .error-长难句 { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        .error-中式表达 { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .error-用词术语 { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+        .error-逻辑混乱 { background: rgba(139, 92, 246, 0.2); color: #a78bfa; }
+    </style>
+</head>
+<body class="text-white font-sans">
+    <!-- 顶部导航 -->
+    <nav class="glass sticky top-0 z-50 px-6 py-4">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <a href="/" class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                        <span class="text-xl">📝</span>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg">CATTI二级笔译</h1>
+                        <p class="text-xs text-gray-400">备考助手</p>
+                    </div>
+                </a>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="/" class="px-4 py-2 rounded-lg hover:bg-white/10 text-gray-300 text-sm transition">← 返回</a>
+                <a href="/report" class="px-4 py-2 rounded-lg hover:bg-white/10 text-gray-300 text-sm transition">报告</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 练习区 -->
+    <main class="max-w-6xl mx-auto px-6 py-8">
+        <!-- 练习头部 -->
+        <div class="glass rounded-2xl p-6 mb-6">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold mb-1">
+                        <span id="direction-badge" class="inline-block px-3 py-1 rounded-lg text-sm mr-2"></span>
+                        <span id="practice-title" class="gradient-text">每日练习</span>
+                    </h2>
+                    <p id="practice-source" class="text-gray-400 text-sm"></p>
+                    <a id="source-url" href="#" target="_blank" class="inline-flex items-center gap-1 mt-1 text-blue-400 hover:text-blue-300 text-sm opacity-0 transition">
+                        <span>🔗</span>
+                        <span>查看原文来源</span>
+                    </a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-center">
+                        <p class="text-gray-400 text-xs mb-1">剩余时间</p>
+                        <div id="timer" class="timer text-yellow-400">60:00</div>
+                    </div>
+                    <button id="toggle-original" class="px-4 py-2 rounded-lg bg-purple-500/20 text-purple-400 hover:bg-purple-500/30 transition text-sm">
+                        隐藏原文
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 练习内容 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- 原文区 -->
+            <div class="glass rounded-2xl p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-lg flex items-center gap-2">
+                        <span>📄</span>
+                        <span>原文</span>
+                    </h3>
+                </div>
+                <div id="original-text" class="text-gray-200 leading-relaxed whitespace-pre-wrap text-sm max-h-[500px] overflow-y-auto">
+                    加载中...
+                </div>
+            </div>
+
+            <!-- 译文区 -->
+            <div class="glass rounded-2xl p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-lg flex items-center gap-2">
+                        <span>✍️</span>
+                        <span>你的译文</span>
+                    </h3>
+                    <span id="char-count" class="text-gray-500 text-sm">0 字</span>
+                </div>
+                <textarea
+                    id="translation-input"
+                    class="w-full h-[450px] p-4 rounded-lg text-gray-200 leading-relaxed"
+                    placeholder="在此输入译文..."
+                    oninput="updateCharCount()"
+                ></textarea>
+            </div>
+        </div>
+
+        <!-- 提交按钮 -->
+        <div class="flex justify-center gap-4">
+            <button id="submit-btn" onclick="submitTranslation()" class="px-8 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold hover:opacity-90 transition disabled:opacity-50">
+                提交评分
+            </button>
+            <button onclick="window.location.href='/'" class="px-8 py-3 rounded-xl bg-white/10 text-gray-300 font-bold hover:bg-white/20 transition">
+                取消
+            </button>
+        </div>
+
+        <!-- 结果区域（隐藏直到提交） -->
+        <div id="result-section" class="hidden mt-8">
+            <div class="glass rounded-2xl p-6">
+                <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                    <span>📊</span>
+                    <span>评分结果</span>
+                </h3>
+
+                <!-- 分数展示 -->
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+                    <div class="bg-gradient-to-br from-yellow-500/20 to-orange-500/20 rounded-xl p-4 text-center border border-yellow-500/30">
+                        <p class="text-gray-400 text-xs mb-1">总分</p>
+                        <p id="score-total" class="text-3xl font-bold text-yellow-400">--</p>
+                    </div>
+                    <div class="bg-blue-500/10 rounded-xl p-4 text-center border border-blue-500/30">
+                        <p class="text-gray-400 text-xs mb-1">准确性</p>
+                        <p id="score-accuracy" class="text-2xl font-bold text-blue-400">--</p>
+                    </div>
+                    <div class="bg-green-500/10 rounded-xl p-4 text-center border border-green-500/30">
+                        <p class="text-gray-400 text-xs mb-1">流畅性</p>
+                        <p id="score-fluency" class="text-2xl font-bold text-green-400">--</p>
+                    </div>
+                    <div class="bg-purple-500/10 rounded-xl p-4 text-center border border-purple-500/30">
+                        <p class="text-gray-400 text-xs mb-1">逻辑性</p>
+                        <p id="score-logic" class="text-2xl font-bold text-purple-400">--</p>
+                    </div>
+                    <div class="bg-pink-500/10 rounded-xl p-4 text-center border border-pink-500/30">
+                        <p class="text-gray-400 text-xs mb-1">规范性</p>
+                        <p id="score-format" class="text-2xl font-bold text-pink-400">--</p>
+                    </div>
+                </div>
+
+                <!-- 错误分析 -->
+                <div class="mb-6">
+                    <h4 class="font-bold mb-3 flex items-center gap-2">
+                        <span>❌</span>
+                        <span>错误分析</span>
+                    </h4>
+                    <div id="error-list" class="space-y-3">
+                        <!-- 动态填充 -->
+                    </div>
+                    <div id="no-error" class="hidden text-center py-8 text-gray-400">
+                        <span class="text-4xl mb-2 block">✨</span>
+                        <p>太棒了！没有发现明显错误</p>
+                    </div>
+                </div>
+
+                <!-- 优化译文 -->
+                <div class="mb-6">
+                    <h4 class="font-bold mb-3 flex items-center gap-2">
+                        <span>✨</span>
+                        <span>优化译文参考</span>
+                    </h4>
+                    <div id="optimized-text" class="bg-black/20 rounded-lg p-4 text-gray-300 leading-relaxed whitespace-pre-wrap text-sm max-h-[300px] overflow-y-auto">
+                    </div>
+                </div>
+
+                <!-- 操作按钮 -->
+                <div class="flex justify-center gap-4">
+                    <button onclick="window.location.href='/'" class="px-6 py-2 rounded-lg bg-white/10 text-gray-300 hover:bg-white/20 transition">
+                        返回首页
+                    </button>
+                    <button id="next-practice-btn" onclick="switchDirection()" class="px-6 py-2 rounded-lg bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 transition hidden">
+                        继续下一个 →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // 全局状态
+        let practiceData = null;
+        let currentDirection = 'ec';
+        let practiceId = null;
+        let timerInterval = null;
+        let remainingSeconds = 3600; // 60分钟
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initPractice();
+        });
+
+        async function initPractice() {
+            // 获取方向
+            currentDirection = sessionStorage.getItem('current_direction') || 'ec';
+            practiceId = sessionStorage.getItem('practice_id');
+
+            // 更新方向标签
+            const badge = document.getElementById('direction-badge');
+            if (currentDirection === 'ec') {
+                badge.textContent = '🇬🇧 英译汉';
+                badge.className = 'inline-block px-3 py-1 rounded-lg text-sm mr-2 bg-blue-500/20 text-blue-400';
+            } else {
+                badge.textContent = '🇨🇳 汉译英';
+                badge.className = 'inline-block px-3 py-1 rounded-lg text-sm mr-2 bg-green-500/20 text-green-400';
+            }
+
+            // 加载数据
+            try {
+                const res = await fetch('/api/daily');
+                practiceData = await res.json();
+
+                // 显示原文
+                const originalText = currentDirection === 'ec'
+                    ? practiceData.practice.ec_text
+                    : practiceData.practice.ce_text;
+                const source = currentDirection === 'ec'
+                    ? practiceData.practice.ec_source
+                    : practiceData.practice.ce_source;
+
+                const sourceUrl = currentDirection === 'ec'
+                    ? practiceData.practice.ec_source_url
+                    : practiceData.practice.ce_source_url;
+
+                document.getElementById('original-text').textContent = originalText;
+                document.getElementById('practice-source').textContent = source;
+
+                // 显示来源链接
+                const urlEl = document.getElementById('source-url');
+                if (sourceUrl) {
+                    urlEl.href = sourceUrl;
+                    urlEl.classList.remove('opacity-0');
+                }
+
+                // 如果已完成，显示结果
+                const completed = currentDirection === 'ec'
+                    ? practiceData.practice.ec_completed
+                    : practiceData.practice.ce_completed;
+
+                if (completed && practiceData.submissions) {
+                    const submission = practiceData.submissions.find(s => s.direction === currentDirection);
+                    if (submission) {
+                        showResult(submission);
+                    }
+                }
+
+                // 启动计时器
+                startTimer();
+
+            } catch (err) {
+                console.error('加载失败:', err);
+                document.getElementById('original-text').textContent = '加载失败，请刷新重试';
+            }
+
+            // 切换原文显示
+            document.getElementById('toggle-original').onclick = () => {
+                const text = document.getElementById('original-text');
+                const btn = document.getElementById('toggle-original');
+                if (text.style.display === 'none') {
+                    text.style.display = 'block';
+                    btn.textContent = '隐藏原文';
+                } else {
+                    text.style.display = 'none';
+                    btn.textContent = '显示原文';
+                }
+            };
+        }
+
+        // 计时器
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                remainingSeconds--;
+                updateTimerDisplay();
+                if (remainingSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    alert('时间到！请尽快提交。');
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(remainingSeconds / 60);
+            const secs = remainingSeconds % 60;
+            const display = `${mins}:${secs.toString().padStart(2, '0')}`;
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = display;
+
+            if (remainingSeconds < 300) { // 少于5分钟
+                timerEl.className = 'timer text-red-400';
+            } else if (remainingSeconds < 600) { // 少于10分钟
+                timerEl.className = 'timer text-orange-400';
+            }
+        }
+
+        // 字数统计
+        function updateCharCount() {
+            const text = document.getElementById('translation-input').value;
+            const count = text.length;
+            document.getElementById('char-count').textContent = `${count} 字`;
+        }
+
+        // 提交译文
+        async function submitTranslation() {
+            const translation = document.getElementById('translation-input').value.trim();
+
+            if (!translation) {
+                alert('请先输入译文！');
+                return;
+            }
+
+            if (translation.length < 50) {
+                if (!confirm('译文较短，确定要提交吗？')) return;
+            }
+
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.textContent = '评分中...';
+
+            try {
+                const res = await fetch('/api/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        practice_id: practiceData.practice.id,
+                        direction: currentDirection,
+                        user_translation: translation
+                    })
+                });
+
+                const result = await res.json();
+                showResult(result);
+
+                // 停止计时器
+                clearInterval(timerInterval);
+
+            } catch (err) {
+                console.error('提交失败:', err);
+                alert('提交失败，请重试');
+                btn.disabled = false;
+                btn.textContent = '提交评分';
+            }
+        }
+
+        // 显示结果
+        function showResult(result) {
+            document.getElementById('result-section').classList.remove('hidden');
+            document.getElementById('submit-btn').classList.add('hidden');
+
+            // 填充分数
+            document.getElementById('score-total').textContent = result.scores.total;
+            document.getElementById('score-accuracy').textContent = result.scores.accuracy;
+            document.getElementById('score-fluency').textContent = result.scores.fluency;
+            document.getElementById('score-logic').textContent = result.scores.logic;
+            document.getElementById('score-format').textContent = result.scores.format;
+
+            // 填充错误列表
+            const errorList = document.getElementById('error-list');
+            const noError = document.getElementById('no-error');
+
+            if (result.errors && result.errors.length > 0) {
+                errorList.innerHTML = result.errors.map(err => `
+                    <div class="bg-white/5 rounded-lg p-4">
+                        <div class="flex items-start gap-2 mb-2">
+                            <span class="error-tag error-${err.category}">${err.category}</span>
+                            <span class="text-red-400 text-sm">${err.type}</span>
+                        </div>
+                        <p class="text-sm mb-2">
+                            <span class="text-gray-400">原文/问题：</span>
+                            <span class="text-gray-200">${err.original}</span>
+                        </p>
+                        <p class="text-sm mb-2">
+                            <span class="text-gray-400">你的翻译：</span>
+                            <span class="text-yellow-400">${err.user_translation}</span>
+                        </p>
+                        <p class="text-sm">
+                            <span class="text-gray-400">建议：</span>
+                            <span class="text-green-400">${err.suggestion}</span>
+                        </p>
+                    </div>
+                `).join('');
+                noError.classList.add('hidden');
+            } else {
+                errorList.innerHTML = '';
+                noError.classList.remove('hidden');
+            }
+
+            // 填充优化译文
+            document.getElementById('optimized-text').textContent = result.optimized;
+
+            // 检查是否还有下一个练习
+            const otherDone = currentDirection === 'ec'
+                ? practiceData.practice.ce_completed
+                : practiceData.practice.ec_completed;
+
+            if (!otherDone) {
+                document.getElementById('next-practice-btn').classList.remove('hidden');
+            }
+
+            // 滚动到结果
+            document.getElementById('result-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 切换到另一个练习
+        function switchDirection() {
+            currentDirection = currentDirection === 'ec' ? 'ce' : 'ec';
+            sessionStorage.setItem('current_direction', currentDirection);
+            window.location.reload();
+        }
+    </script>
+</body>
+</html>

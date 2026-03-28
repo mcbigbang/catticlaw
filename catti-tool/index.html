@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CATTI二级笔译备考助手</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); min-height: 100vh; color: #fff; }
+        .container { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+        nav { background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.1); padding: 16px 0; position: sticky; top: 0; backdrop-filter: blur(10px); z-index: 50; }
+        .nav-inner { display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 12px; }
+        .logo-icon { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #3b82f6, #8b5cf6); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        .logo h1 { font-size: 18px; font-weight: bold; }
+        .logo p { font-size: 12px; color: #9ca3af; }
+        .nav-tabs { display: flex; gap: 8px; }
+        .nav-tab { padding: 8px 16px; border-radius: 8px; font-size: 14px; cursor: pointer; border: none; background: transparent; color: #9ca3af; transition: all 0.2s; }
+        .nav-tab:hover { background: rgba(255,255,255,0.1); color: #fff; }
+        .nav-tab.active { background: rgba(59,130,246,0.2); color: #60a5fa; }
+        main { padding: 32px 0; }
+        .card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+        .card-title { font-size: 18px; font-weight: bold; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .stat-card { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
+        .stat-emoji { font-size: 32px; margin-bottom: 8px; }
+        .stat-label { font-size: 12px; color: #9ca3af; margin-bottom: 4px; }
+        .stat-value { font-size: 28px; font-weight: bold; }
+        .stat-value.orange { color: #f97316; }
+        .stat-value.purple { color: #a78bfa; }
+        .practice-card { border-radius: 12px; padding: 20px; cursor: pointer; border: 1px solid; transition: all 0.2s; }
+        .practice-card:hover { transform: translateY(-2px); }
+        .practice-ec { background: linear-gradient(135deg, rgba(37,99,235,0.2), rgba(6,182,212,0.2)); border-color: rgba(59,130,246,0.3); }
+        .practice-ce { background: linear-gradient(135deg, rgba(22,163,74,0.2), rgba(16,185,129,0.2)); border-color: rgba(34,197,94,0.3); }
+        .practice-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .practice-title { font-weight: bold; font-size: 16px; }
+        .practice-ec .practice-title { color: #60a5fa; }
+        .practice-ce .practice-title { color: #4ade80; }
+        .badge { font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: auto; }
+        .badge-yellow { background: rgba(245,158,11,0.2); color: #fbbf24; }
+        .badge-green { background: rgba(34,197,94,0.2); color: #4ade80; }
+        .text-sm { font-size: 14px; }
+        .text-gray { color: #9ca3af; }
+        .vocab-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+        .vocab-item { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 12px; text-align: center; cursor: pointer; transition: background 0.2s; }
+        .vocab-item:hover { background: rgba(255,255,255,0.1); }
+        .vocab-word { font-weight: bold; font-size: 14px; color: #60a5fa; margin-bottom: 4px; }
+        .vocab-def { font-size: 12px; color: #9ca3af; }
+        .gradient-text { background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hidden { display: none !important; }
+        .section-title { font-size: 20px; font-weight: bold; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+        .direction-badge { display: inline-block; padding: 4px 12px; border-radius: 8px; font-size: 14px; margin-right: 8px; }
+        .dir-ec { background: rgba(37,99,235,0.2); color: #60a5fa; }
+        .dir-ce { background: rgba(22,163,74,0.2); color: #4ade80; }
+        .text-right { text-align: right; }
+        .timer { font-family: 'Courier New', monospace; font-size: 24px; color: #fbbf24; }
+        .timer.red { color: #ef4444; }
+        .timer.orange { color: #f97316; }
+        .original-text { background: rgba(0,0,0,0.3); border-radius: 8px; padding: 16px; max-height: 300px; overflow-y: auto; white-space: pre-wrap; line-height: 1.8; font-size: 14px; color: #e5e7eb; }
+        textarea { width: 100%; height: 300px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 16px; color: #e5e7eb; font-size: 14px; line-height: 1.8; resize: none; }
+        textarea:focus { outline: none; border-color: #60a5fa; }
+        .btn { padding: 12px 32px; border-radius: 12px; font-weight: bold; cursor: pointer; border: none; transition: opacity 0.2s; }
+        .btn:hover { opacity: 0.9; }
+        .btn-primary { background: linear-gradient(90deg, #3b82f6, #8b5cf6); color: #fff; }
+        .btn-secondary { background: rgba(255,255,255,0.1); color: #d1d5db; }
+        .btn-group { display: flex; gap: 16px; justify-content: center; margin-top: 20px; }
+        .score-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 24px; }
+        .score-card { border-radius: 12px; padding: 16px; text-align: center; border: 1px solid; }
+        .score-total { background: rgba(245,158,11,0.2); border-color: rgba(245,158,11,0.3); }
+        .score-dim { background: rgba(59,130,246,0.1); border-color: rgba(59,130,246,0.3); }
+        .error-item { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+        .error-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin-right: 8px; }
+        .err-long { background: rgba(239,68,68,0.2); color: #f87171; }
+        .err-chinese { background: rgba(245,158,11,0.2); color: #fbbf24; }
+        .err-term { background: rgba(34,197,94,0.2); color: #4ade80; }
+        .err-logic { background: rgba(139,92,246,0.2); color: #a78bfa; }
+        .error-type { color: #ef4444; font-size: 14px; }
+        .error-original { color: #9ca3af; font-size: 14px; margin: 4px 0; }
+        .error-user { color: #fbbf24; font-size: 14px; margin: 4px 0; }
+        .error-suggest { color: #4ade80; font-size: 14px; margin: 4px 0; }
+        .optimized-text { background: rgba(0,0,0,0.2); border-radius: 8px; padding: 16px; white-space: pre-wrap; line-height: 1.8; max-height: 200px; overflow-y: auto; font-size: 14px; color: #d1d5db; }
+        .chart-container { max-width: 300px; margin: 0 auto; }
+        canvas { max-width: 100%; }
+        .error-dist-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; text-align: center; }
+        .vocab-detail-card { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 16px; margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.1); }
+        .vocab-detail-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .vocab-detail-word { font-size: 20px; font-weight: bold; color: #60a5fa; }
+        .vocab-detail-def { color: #9ca3af; margin-bottom: 12px; }
+        .vocab-example { font-size: 14px; margin: 4px 0; }
+        .vocab-example-cn { color: #e5e7eb; }
+        .vocab-example-en { color: #9ca3af; }
+        .source-link { color: #60a5fa; font-size: 12px; text-decoration: none; }
+        .source-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <!-- 导航 -->
+    <nav>
+        <div class="container nav-inner">
+            <div class="logo">
+                <div class="logo-icon">📝</div>
+                <div>
+                    <h1>CATTI二级笔译</h1>
+                    <p>备考助手</p>
+                </div>
+            </div>
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="home">首页</button>
+                <button class="nav-tab" data-tab="practice">练习</button>
+                <button class="nav-tab" data-tab="report">报告</button>
+                <button class="nav-tab" data-tab="vocab">词汇</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <main class="container">
+        <!-- ============ 首页 ============ -->
+        <section id="tab-home">
+            <!-- 概览 -->
+            <div class="grid-3" style="margin-bottom:24px">
+                <div class="stat-card">
+                    <div class="stat-emoji">🔥</div>
+                    <div class="stat-label">连续学习</div>
+                    <div id="home-streak" class="stat-value orange">0天</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-emoji">📋</div>
+                    <div class="stat-label">今日进度</div>
+                    <div id="home-progress" class="stat-value">0/2</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-emoji">⭐</div>
+                    <div class="stat-label">本周平均</div>
+                    <div id="home-avg" class="stat-value purple">--</div>
+                </div>
+            </div>
+
+            <!-- 今日任务 -->
+            <div class="card">
+                <div class="card-title">✨ <span id="home-date" class="gradient-text">今日任务</span></div>
+                <div class="grid-2">
+                    <div class="practice-card practice-ec" onclick="startPractice('ec')">
+                        <div class="practice-header">
+                            <span style="font-size:24px">🇬🇧</span>
+                            <span class="practice-title">英译汉</span>
+                            <span id="ec-badge" class="badge badge-yellow">待完成</span>
+                        </div>
+                        <div class="text-sm text-gray">点击开始练习</div>
+                    </div>
+                    <div class="practice-card practice-ce" onclick="startPractice('ce')">
+                        <div class="practice-header">
+                            <span style="font-size:24px">🇨🇳</span>
+                            <span class="practice-title">汉译英</span>
+                            <span id="ce-badge" class="badge badge-yellow">待完成</span>
+                        </div>
+                        <div class="text-sm text-gray">点击开始练习</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 今日词汇 -->
+            <div class="card">
+                <div class="card-title">📖 今日政经词汇</div>
+                <div id="home-vocab" class="vocab-grid"></div>
+                <button onclick="switchTab('vocab')" style="margin-top:16px;color:#60a5fa;font-size:14px;background:none;border:none;cursor:pointer;">查看全部 →</button>
+            </div>
+        </section>
+
+        <!-- ============ 练习页 ============ -->
+        <section id="tab-practice" class="hidden">
+            <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px">
+                    <div>
+                        <h2 style="font-size:20px;font-weight:bold;margin-bottom:8px">
+                            <span id="practice-direction" class="direction-badge dir-ec">🇬🇧 英译汉</span>
+                            <span class="gradient-text">翻译练习</span>
+                        </h2>
+                        <div id="practice-source" class="text-sm text-gray"></div>
+                        <a id="practice-source-url" href="#" target="_blank" class="source-link" style="margin-top:4px;display:block;">🔗 查看原文来源</a>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm text-gray">剩余时间</div>
+                        <div id="practice-timer" class="timer">60:00</div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:16px">
+                    <div class="card-title" style="font-size:14px;margin-bottom:8px">📄 原文</div>
+                    <div id="practice-original" class="original-text">加载中...</div>
+                </div>
+
+                <div style="margin-bottom:16px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                        <div class="card-title" style="font-size:14px;margin-bottom:0">✍️ 你的译文</div>
+                        <span id="char-count" class="text-sm text-gray">0 字</span>
+                    </div>
+                    <textarea id="practice-input" placeholder="在此输入译文..." oninput="updateCharCount()"></textarea>
+                </div>
+
+                <div class="btn-group">
+                    <button onclick="submitPractice()" class="btn btn-primary">提交评分</button>
+                    <button onclick="switchTab('home')" class="btn btn-secondary">取消</button>
+                </div>
+            </div>
+
+            <!-- 结果 -->
+            <div id="result-section" class="card hidden">
+                <div class="card-title">📊 评分结果</div>
+                <div class="score-grid">
+                    <div class="score-card score-total">
+                        <div class="stat-label">总分</div>
+                        <div id="score-total" class="stat-value orange" style="font-size:32px">--</div>
+                    </div>
+                    <div class="score-card score-dim">
+                        <div class="stat-label">准确性</div>
+                        <div id="score-accuracy" class="stat-value" style="color:#3b82f6">--</div>
+                    </div>
+                    <div class="score-card score-dim">
+                        <div class="stat-label">流畅性</div>
+                        <div id="score-fluency" class="stat-value" style="color:#4ade80">--</div>
+                    </div>
+                    <div class="score-card score-dim">
+                        <div class="stat-label">逻辑性</div>
+                        <div id="score-logic" class="stat-value" style="color:#a78bfa">--</div>
+                    </div>
+                    <div class="score-card score-dim">
+                        <div class="stat-label">规范性</div>
+                        <div id="score-format" class="stat-value" style="color:#f472b6">--</div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:24px">
+                    <div class="card-title" style="font-size:14px">❌ 错误分析</div>
+                    <div id="error-list"></div>
+                    <div id="no-error" class="text-center text-gray" style="padding:24px 0;display:none">
+                        <div style="font-size:32px;margin-bottom:8px">✨</div>
+                        <div>太棒了！没有发现明显错误</div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:24px">
+                    <div class="card-title" style="font-size:14px">✨ 优化译文参考</div>
+                    <div id="optimized-text" class="optimized-text"></div>
+                </div>
+
+                <div class="btn-group">
+                    <button onclick="switchTab('home')" class="btn btn-secondary">返回首页</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ 报告页 ============ -->
+        <section id="tab-report" class="hidden">
+            <div class="grid-2" style="margin-bottom:24px">
+                <div class="stat-card">
+                    <div class="stat-label">本周练习</div>
+                    <div id="report-total" class="stat-value">0篇</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">本周平均分</div>
+                    <div id="report-avg" class="stat-value purple">--</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🎯 能力雷达图</div>
+                <div class="chart-container">
+                    <canvas id="radarChart" width="300" height="300"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📊 错误类型分布</div>
+                <div class="error-dist-grid">
+                    <div>
+                        <div style="color:#f87171;font-size:20px">🔴</div>
+                        <div class="text-sm text-gray" style="margin:4px 0">长难句</div>
+                        <div id="err-long" class="stat-value" style="font-size:24px">0</div>
+                    </div>
+                    <div>
+                        <div style="color:#fbbf24;font-size:20px">🟡</div>
+                        <div class="text-sm text-gray" style="margin:4px 0">中式表达</div>
+                        <div id="err-chinese" class="stat-value" style="font-size:24px">0</div>
+                    </div>
+                    <div>
+                        <div style="color:#4ade80;font-size:20px">🟢</div>
+                        <div class="text-sm text-gray" style="margin:4px 0">用词术语</div>
+                        <div id="err-term" class="stat-value" style="font-size:24px">0</div>
+                    </div>
+                    <div>
+                        <div style="color:#a78bfa;font-size:20px">🟣</div>
+                        <div class="text-sm text-gray" style="margin:4px 0">逻辑混乱</div>
+                        <div id="err-logic" class="stat-value" style="font-size:24px">0</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ 词汇页 ============ -->
+        <section id="tab-vocab" class="hidden">
+            <div class="card">
+                <div class="card-title">📖 CATTI二笔必考政经词汇</div>
+                <div id="vocab-list"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+    // ==================== 数据 ====================
+    const EC_QUESTIONS = [
+        {
+            id: 'ec001', direction: 'ec',
+            text: `The rapid development of artificial intelligence has brought about profound changes to the global economic landscape. As a transformative force, AI is reshaping industries, creating new business models, and altering the way we work and live. However, this technological revolution also raises important questions about employment, privacy, and the concentration of power in the hands of a few tech giants.
+
+Policymakers around the world are grappling with how to regulate AI while maintaining innovation. The European Union has taken a proactive approach with its AI Act, seeking to balance technological advancement with human rights protection. Meanwhile, the United States has adopted a more sector-specific regulatory framework, allowing innovation to flourish while addressing specific concerns as they arise.
+
+In developing countries, AI presents both opportunities and challenges. On one hand, it offers solutions to pressing issues such as healthcare access and agricultural productivity. On the other hand, these nations risk falling further behind if they cannot acquire the necessary infrastructure and skills to participate in the AI economy.`,
+            source: 'CATTI二级笔译真题（2023年上半年）',
+            sourceUrl: 'https://digital-strategy.ec.europa.eu/en/policies/eu-ai-act'
+        },
+        {
+            id: 'ec002', direction: 'ec',
+            text: `Climate change represents one of the most pressing challenges facing humanity in the 21st century. The past decade has witnessed unprecedented changes in global weather patterns, with rising sea levels, more frequent extreme weather events, and accelerating biodiversity loss. These changes threaten food security, water availability, and the livelihoods of millions of people, particularly in vulnerable regions.
+
+The international community has made significant strides in acknowledging this crisis. The Paris Agreement, adopted in 2015, marked a watershed moment in global climate governance. However, the gap between the commitments made by nations and the actions required to meet the 1.5-degree Celsius target remains substantial. Scientists warn that current national pledges, even if fully implemented, would still lead to warming of approximately 2.7 degrees Celsius by the end of the century.
+
+Addressing climate change requires concerted efforts across multiple dimensions. Energy transition, sustainable agriculture, forest conservation, and technological innovation must all play crucial roles. Moreover, climate justice demands that developed countries, which bear historical responsibility for the majority of greenhouse gas emissions, provide support to developing nations in their adaptation and mitigation efforts.`,
+            source: 'CATTI二级笔译真题（2022年下半年）',
+            sourceUrl: 'https://unfccc.int/process-and-meetings/the-paris-agreement'
+        },
+        {
+            id: 'ec003', direction: 'ec',
+            text: `The concept of sustainable development has evolved significantly since it was first articulated in the 1987 Brundtland Report. Today, it encompasses not only environmental protection but also economic growth and social inclusion, often referred to as the three pillars of sustainability. This holistic approach recognizes that these dimensions are interconnected and mutually reinforcing.
+
+In the corporate world, ESG (Environmental, Social, and Governance) investing has gained tremendous momentum. Investors are increasingly factoring in sustainability metrics when making allocation decisions. Companies with strong ESG performance are finding it easier to attract capital, retain talent, and maintain customer loyalty. This shift is compelling businesses to move beyond shareholder primacy and embrace a broader stakeholder model.
+
+However, the proliferation of ESG ratings and standards has created its own challenges. Different rating agencies often provide conflicting assessments of the same company, confusing investors and undermining the credibility of the ESG ecosystem. There is growing calls for harmonization of disclosure standards to enable more meaningful comparisons across companies and borders.`,
+            source: 'CATTI二级笔译真题（2023年上半年）',
+            sourceUrl: 'https://www.undp.org/sustainable-development-goals'
+        },
+        {
+            id: 'ec004', direction: 'ec',
+            text: `Globalization has been a defining feature of the world economy for the past several decades. The integration of markets, facilitated by advances in transportation and communication technologies, has created unprecedented opportunities for economic growth and poverty reduction. Billions of people in emerging economies have lifted themselves out of extreme poverty, a remarkable achievement that would have been unimaginable in earlier eras.
+
+Yet, globalization has also generated significant backlash. Critics argue that the benefits have been unevenly distributed, both across and within countries. While capital owners and highly skilled workers have largely prospered, many manufacturing workers and low-skilled service employees have faced downward pressure on wages and job insecurity. This sense of unfairness has fueled protectionist sentiments and political polarization in many advanced democracies.
+
+The COVID-19 pandemic further exposed the vulnerabilities of global supply chains and sparked debates about economic sovereignty. As nations seek to balance efficiency with resilience, a new form of globalization is emerging—one that prioritizes security and sustainability alongside economic gains.`,
+            source: 'CATTI二级笔译真题（2022年上半年）',
+            sourceUrl: 'https://www.wto.org/english/res_e/booksp_e/wtr21_e/wtr21_e.pdf'
+        },
+        {
+            id: 'ec005', direction: 'ec',
+            text: `The digital revolution is transforming every aspect of human society at an unprecedented pace. From e-commerce and fintech to healthtech and edtech, digital innovations are disrupting traditional business models and creating new opportunities for entrepreneurs and consumers alike. The COVID-19 pandemic accelerated this digital transformation, as remote work, online education, and telemedicine became essential components of daily life.
+
+At the heart of this revolution is data, often described as the new oil. The ability to collect, analyze, and derive insights from massive amounts of data has become a key competitive advantage. Companies that master data analytics can optimize operations, personalize customer experiences, and develop AI-driven products and services. However, this data-driven economy raises profound questions about privacy, consent, and the appropriate boundaries between public and private spheres.
+
+The digital divide remains a significant concern. While digital technologies offer immense potential for development, those without access to reliable internet connectivity or digital skills risk being left behind. Bridging this divide requires not only infrastructure investment but also digital literacy programs and policies that ensure the benefits of the digital economy are widely shared.`,
+            source: 'CATTI二级笔译真题（2023年下半年）',
+            sourceUrl: 'https://www.weforum.org/projects/digital-economy'
+        }
+    ];
+
+    const CE_QUESTIONS = [
+        {
+            id: 'ce001', direction: 'ce',
+            text: `中国坚持创新驱动发展战略，把科技自立自强作为国家发展的战略支撑。近年来，中国在人工智能、量子信息、5G通信等领域取得重大进展，部分技术达到世界领先水平。同时，中国积极参与国际科技合作，与多个国家建立联合实验室，开展务实合作，为全球科技创新贡献中国智慧。
+
+面向未来，中国将继续加大研发投入，完善科技创新体系，激发人才创新活力。我们愿与世界各国加强科技交流合作，共同应对人类面临的重大挑战，推动构建人类命运共同体。`,
+            source: 'CATTI二级笔译真题（2023年上半年）',
+            sourceUrl: 'https://www.most.gov.cn/kjzc/'
+        },
+        {
+            id: 'ce002', direction: 'ce',
+            text: `共建"一带一路"倡议提出十年来，已经从理念变为现实，从愿景化为行动，取得了丰硕成果。截至目前，中国已与150多个国家和30多个国际组织签署共建"一带一路"合作文件，一大批标志性项目落地生根。这些项目涵盖基础设施互联互通、贸易投资便利化、能源资源合作等多个领域，为沿线国家经济发展注入强劲动力。
+
+一带一路已经成为深受欢迎的国际公共产品和国际合作平台。我们将坚持共商共建共享原则，推动一带一路高质量发展，使之成为构建人类命运共同体的重要实践平台。`,
+            source: 'CATTI二级笔译真题（2023年上半年）',
+            sourceUrl: 'https://www.yidaiyilu.gov.cn/'
+        },
+        {
+            id: 'ce003', direction: 'ce',
+            text: `中国式现代化是人口规模巨大的现代化，是全体人民共同富裕的现代化，是物质文明和精神文明相协调的现代化，是人与自然和谐共生的现代化，是走和平发展道路的现代化。这五个方面深刻揭示了中国式现代化的科学内涵和本质特征。
+
+实现中国式现代化，必须坚持中国共产党领导，坚持中国特色社会主义道路，坚持以人民为中心的发展思想，统筹推进经济建设、政治建设、文化建设、社会建设、生态文明建设，全面建成社会主义现代化强国。`,
+            source: 'CATTI二级笔译真题（2022年下半年）',
+            sourceUrl: 'https://www.xinhuanet.com/politics/2022-10/16/content_1121689436.htm'
+        },
+        {
+            id: 'ce004', direction: 'ce',
+            text: `绿色发展是新发展理念的重要组成部分，事关中华民族永续发展。中国牢固树立和践行绿水青山就是金山银山的理念，站在人与自然和谐共生的高度谋划发展。我们坚持节约资源和保护环境的基本国策，坚持节约优先、保护优先、自然恢复为主的方针，形成节约资源和保护环境的空间格局、产业结构、生产方式、生活方式。
+
+这些年，中国的光伏、风电等新能源产业快速发展，新能源汽车产销量连续多年位居世界第一。中国还率先提出碳达峰、碳中和目标，展现了负责任大国担当。我们将继续稳步推进能源革命，推动经济社会发展绿色化、低碳化转型。`,
+            source: 'CATTI二级笔译真题（2023年上半年）',
+            sourceUrl: 'https://www.mee.gov.cn/'
+        },
+        {
+            id: 'ce005', direction: 'ce',
+            text: `改革开放是决定当代中国命运的关键一招。四十多年来，中国坚持对外开放基本国策，打开国门搞建设，实现了从封闭半封闭到全方位开放的历史性转变。中国已成为140多个国家和地区的主要贸易伙伴，货物贸易总额居世界第一，吸引外资和对外投资均居世界前列。
+
+新征程上，中国将坚定推进高水平对外开放，稳步扩大规则、规制、管理、标准等制度型开放。我们将促进内需和外需、进口和出口、引进外资和对外投资协调发展，增强国内国际两个市场两种资源联动效应，推动建设开放型世界经济。`,
+            source: 'CATTI二级笔译真题（2022年下半年）',
+            sourceUrl: 'http://www.mofcom.gov.cn/'
+        }
+    ];
+
+    const VOCABULARY = [
+        { word: '供给侧结构性改革', definition: 'Supply-side structural reform', example: '深入推进供给侧结构性改革，提高供给体系质量和效率。', exampleEn: 'We will continue to advance supply-side structural reform to improve the quality and efficiency of the supply system.', sourceUrl: 'https://www.ndrc.gov.cn/' },
+        { word: '高质量发展', definition: 'High-quality development', example: '必须坚持高质量发展，实现经济质的有效提升和量的合理增长。', exampleEn: 'We must pursue high-quality development to achieve effective improvement in economic quality and reasonable growth in quantity.', sourceUrl: 'https://www.xinhuanet.com/politics/2018-03-08/c_1122510045.htm' },
+        { word: '六稳六保', definition: 'Six Stability and Six Security', example: '全面落实六稳六保工作，确保经济平稳运行。', exampleEn: 'Fully implement the Six Stability and Six Security work.', sourceUrl: 'https://www.gov.cn/xinwen/2020-04/20/content_5504963.htm' },
+        { word: '双循环', definition: 'Dual circulation', example: '加快构建以国内大循环为主体、国内国际双循环相互促进的新发展格局。', exampleEn: 'Accelerate the construction of a new development pattern featuring dual circulation.', sourceUrl: 'https://www.xinhuanet.com/2020-05-14/c_1125984219.htm' },
+        { word: '碳达峰碳中和', definition: 'Carbon peak and neutrality', example: '力争2030年前实现碳达峰、2060年前实现碳中和。', exampleEn: 'Strive to achieve carbon peak by 2030 and carbon neutrality by 2060.', sourceUrl: 'https://www.mee.gov.cn/' },
+        { word: '共同富裕', definition: 'Common prosperity', example: '扎实推进共同富裕，完善收入分配制度。', exampleEn: 'Solidly promote common prosperity.', sourceUrl: 'https://www.xinhuanet.com/politics/2021-08-18/c_1127770606.htm' },
+        { word: '乡村振兴', definition: 'Rural revitalization', example: '全面推进乡村振兴，加快农业农村现代化。', exampleEn: 'Comprehensively promote rural revitalization.', sourceUrl: 'https://www.moa.gov.cn/' },
+        { word: '人类命运共同体', definition: 'Community of shared future', example: '推动构建人类命运共同体，建设更加美好的世界。', exampleEn: 'Promote the building of a community of shared future for mankind.', sourceUrl: 'https://www.fmprc.gov.cn/' },
+        { word: '一带一路', definition: 'Belt and Road Initiative', example: '高质量共建一带一路，打造国际合作新平台。', exampleEn: 'Build high-quality Belt and Road cooperation.', sourceUrl: 'https://www.yidaiyilu.gov.cn/' },
+        { word: '创新驱动发展', definition: 'Innovation-driven development', example: '实施创新驱动发展战略，加快建设科技强国。', exampleEn: 'Implement the innovation-driven development strategy.', sourceUrl: 'https://www.most.gov.cn/' },
+        { word: '互利共赢', definition: 'Mutual benefit and win-win', example: '坚持互利共赢的开放战略，推动贸易和投资自由化便利化。', exampleEn: 'Adhere to the win-win opening-up strategy.', sourceUrl: 'https://www.mofcom.gov.cn/' },
+        { word: '制造强国', definition: 'Manufacturing powerhouse', example: '加快建设制造强国，推动制造业高端化、智能化、绿色化发展。', exampleEn: 'Accelerate the building of a manufacturing powerhouse.', sourceUrl: 'https://www.miit.gov.cn/' },
+        { word: '总体国家安全观', definition: 'Holonomic national security', example: '坚持总体国家安全观，有效防范化解各类风险。', exampleEn: 'Adhere to the holistic approach to national security.', sourceUrl: 'https://www.mod.gov.cn/' },
+        { word: '全过程人民民主', definition: 'Whole-process democracy', example: '发展全过程人民民主，保障人民当家作主。', exampleEn: 'Develop whole-process people\'s democracy.', sourceUrl: 'https://www.npc.gov.cn/' },
+        { word: '区域协调发展', definition: 'Coordinated regional development', example: '深入实施区域协调发展战略，促进区域优势互补。', exampleEn: 'Implement the coordinated regional development strategy.', sourceUrl: 'https://www.ndrc.gov.cn/' }
+    ];
+
+    // ==================== 状态 ====================
+    let state = {
+        streak: 0, lastPracticeDate: null,
+        todayCompleted: { ec: false, ce: false },
+        submissions: [], currentDirection: 'ec'
+    };
+
+    let timerInterval = null, remainingSeconds = 3600;
+    let radarChart = null;
+
+    // ==================== 初始化 ====================
+    document.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        checkNewDay();
+        updateHome();
+        initNav();
+    });
+
+    function loadState() {
+        const s = localStorage.getItem('catti_state');
+        if (s) state = { ...state, ...JSON.parse(s) };
+    }
+    function saveState() { localStorage.setItem('catti_state', JSON.stringify(state)); }
+
+    function checkNewDay() {
+        const today = new Date().toDateString();
+        if (state.lastPracticeDate !== today) {
+            state.todayCompleted = { ec: false, ce: false };
+            state.lastPracticeDate = today;
+            saveState();
+        }
+    }
+
+    // ==================== 导航 ====================
+    function initNav() {
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+        document.querySelectorAll('.practice-card').forEach(card => {
+            const dir = card.classList.contains('practice-ec') ? 'ec' : 'ce';
+            card.addEventListener('click', () => startPractice(dir));
+        });
+    }
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        document.getElementById('tab-' + tab).classList.remove('hidden');
+        if (tab === 'report') updateReport();
+        if (tab === 'vocab') updateVocabList();
+    }
+
+    // ==================== 首页 ====================
+    function updateHome() {
+        const now = new Date();
+        document.getElementById('home-date').textContent = now.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }) + ' 任务';
+        document.getElementById('home-streak').textContent = state.streak + '天';
+        const done = (state.todayCompleted.ec ? 1 : 0) + (state.todayCompleted.ce ? 1 : 0);
+        document.getElementById('home-progress').textContent = done + '/2';
+
+        updateBadge('ec-badge', state.todayCompleted.ec);
+        updateBadge('ce-badge', state.todayCompleted.ce);
+
+        const weekSubs = getWeekSubmissions();
+        document.getElementById('home-avg').textContent = weekSubs.length > 0
+            ? (weekSubs.reduce((sum, s) => sum + s.totalScore, 0) / weekSubs.length).toFixed(1) : '--';
+
+        // 今日词汇
+        const seed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+        const startIdx = seed % VOCABULARY.length;
+        const vocab = [...VOCABULARY.slice(startIdx), ...VOCABULARY.slice(0, startIdx)].slice(0, 5);
+        document.getElementById('home-vocab').innerHTML = vocab.map(v => `
+            <div class="vocab-item" onclick="alert('${v.word}\\n\\n${v.definition}\\n\\n例句：\\n${v.example}\\n\\n${v.exampleEn}${v.sourceUrl ? '\\n\\n来源：' + v.sourceUrl : ''}')">
+                <div class="vocab-word">${v.word}</div>
+                <div class="vocab-def">${v.definition}</div>
+            </div>
+        `).join('');
+    }
+
+    function updateBadge(id, completed) {
+        const el = document.getElementById(id);
+        el.textContent = completed ? '已完成✓' : '待完成';
+        el.className = 'badge ' + (completed ? 'badge-green' : 'badge-yellow');
+    }
+
+    // ==================== 练习 ====================
+    function startPractice(direction) {
+        state.currentDirection = direction;
+        const questions = direction === 'ec' ? EC_QUESTIONS : CE_QUESTIONS;
+        const seed = new Date().getFullYear() * 10000 + (new Date().getMonth() + 1) * 100 + new Date().getDate();
+        const q = questions[seed % questions.length];
+
+        document.getElementById('practice-direction').textContent = direction === 'ec' ? '🇬🇧 英译汉' : '🇨🇳 汉译英';
+        document.getElementById('practice-direction').className = 'direction-badge ' + (direction === 'ec' ? 'dir-ec' : 'dir-ce');
+        document.getElementById('practice-source').textContent = q.source;
+        document.getElementById('practice-original').textContent = q.text;
+        document.getElementById('practice-input').value = '';
+        document.getElementById('char-count').textContent = '0 字';
+        document.getElementById('result-section').classList.add('hidden');
+
+        const urlEl = document.getElementById('practice-source-url');
+        if (q.sourceUrl) { urlEl.href = q.sourceUrl; urlEl.style.display = 'block'; }
+        else { urlEl.style.display = 'none'; }
+
+        remainingSeconds = 3600;
+        clearInterval(timerInterval);
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            remainingSeconds--;
+            updateTimerDisplay();
+            if (remainingSeconds <= 0) { clearInterval(timerInterval); alert('时间到！请尽快提交。'); }
+        }, 1000);
+
+        switchTab('practice');
+    }
+
+    function updateTimerDisplay() {
+        const m = Math.floor(remainingSeconds / 60), s = remainingSeconds % 60;
+        const el = document.getElementById('practice-timer');
+        el.textContent = m + ':' + s.toString().padStart(2, '0');
+        el.className = 'timer ' + (remainingSeconds < 300 ? 'red' : remainingSeconds < 600 ? 'orange' : '');
+    }
+
+    function updateCharCount() {
+        document.getElementById('char-count').textContent = document.getElementById('practice-input').value.length + ' 字';
+    }
+
+    function submitPractice() {
+        const trans = document.getElementById('practice-input').value.trim();
+        if (!trans) { alert('请先输入译文！'); return; }
+        if (trans.length < 50 && !confirm('译文较短，确定要提交吗？')) return;
+        clearInterval(timerInterval);
+
+        const dir = state.currentDirection;
+        const questions = dir === 'ec' ? EC_QUESTIONS : CE_QUESTIONS;
+        const seed = new Date().getFullYear() * 10000 + (new Date().getMonth() + 1) * 100 + new Date().getDate();
+        const q = questions[seed % questions.length];
+
+        const { scores, errors, optimized } = scoreTranslation(q.text, trans, dir);
+
+        const submission = {
+            id: Date.now(), date: new Date().toISOString(), direction: dir,
+            totalScore: scores.total, accuracyScore: scores.accuracy,
+            fluencyScore: scores.fluency, logicScore: scores.logic, formatScore: scores.format,
+            errors, optimized
+        };
+
+        state.submissions.push(submission);
+        state.todayCompleted[dir] = true;
+
+        const today = new Date().toDateString();
+        if (state.lastPracticeDate !== today) {
+            const y = new Date(); y.setDate(y.getDate() - 1);
+            state.streak = state.lastPracticeDate === y.toDateString() ? state.streak + 1 : 1;
+            state.lastPracticeDate = today;
+        }
+
+        saveState();
+        showResult(submission);
+        updateHome();
+    }
+
+    function showResult(sub) {
+        document.getElementById('result-section').classList.remove('hidden');
+        document.getElementById('score-total').textContent = sub.totalScore;
+        document.getElementById('score-accuracy').textContent = sub.accuracyScore;
+        document.getElementById('score-fluency').textContent = sub.fluencyScore;
+        document.getElementById('score-logic').textContent = sub.logicScore;
+        document.getElementById('score-format').textContent = sub.formatScore;
+
+        const errorList = document.getElementById('error-list');
+        const noError = document.getElementById('no-error');
+        if (sub.errors.length > 0) {
+            errorList.innerHTML = sub.errors.map(e => `
+                <div class="error-item">
+                    <div><span class="error-tag err-${e.category}">${e.category}</span><span class="error-type">${e.type}</span></div>
+                    <div class="error-original">原文：${e.original}</div>
+                    <div class="error-user">你的翻译：${e.userTranslation}</div>
+                    <div class="error-suggest">建议：${e.suggestion}</div>
+                </div>
+            `).join('');
+            noError.style.display = 'none';
+        } else {
+            errorList.innerHTML = '';
+            noError.style.display = 'block';
+        }
+
+        document.getElementById('optimized-text').textContent = sub.optimized;
+        document.getElementById('result-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ==================== 评分引擎 ====================
+    function scoreTranslation(original, translation, direction) {
+        const errors = [];
+        let acc = 100, flu = 100, log = 100, fmt = 100;
+        const lowerTrans = translation.toLowerCase();
+
+        if (direction === 'ec') {
+            if (translation.length < original.length * 0.5) {
+                errors.push({ type: '可能漏译', category: '用词术语', original: '[译文过短]', userTranslation: '字数不足', suggestion: '检查是否有漏译' }); acc -= 5;
+            }
+            const patterns = [
+                { p: /学习.{0,10}工作/g, s: '"学习工作"表达不地道，建议改为"开展/推进工作"' },
+                { p: /很.{1,4}的/g, s: '"很...的"结构冗余，可精简' },
+                { p: /做好.{0,10}工作/g, s: '"做好...工作"为中式表达' }
+            ];
+            patterns.forEach(({ p, s }) => {
+                if (p.test(translation)) {
+                    errors.push({ type: '中式表达', category: '中式表达', original: translation.match(p)?.[0] || '', userTranslation: '[问题表达]', suggestion: s }); flu -= 3;
+                }
+            });
+        } else {
+            const ceTerms = ['创新驱动', '一带一路', '中国式现代化', '高质量发展', '绿色发展', '改革开放', '人类命运共同体', '乡村振兴', '碳达峰', '碳中和'];
+            ceTerms.forEach(t => {
+                if (original.includes(t) && !translation.includes(t)) {
+                    errors.push({ type: '术语缺失', category: '用词术语', original: t, userTranslation: '[未译出]', suggestion: `建议译出"${t}"` }); acc -= 3;
+                }
+            });
+            if (/i think|i believe|with the development of/i.test(translation)) {
+                errors.push({ type: '中式英语', category: '中式表达', original: '[I think / with the development of]', userTranslation: translation.match(/i think|i believe|with the development of/i)?.[0] || '', suggestion: '避免机械对应，英文应直接陈述' }); flu -= 5;
+            }
+        }
+
+        // 长难句
+        translation.split(/[。！？.!?]/).forEach(s => {
+            if (s.trim().length > 80) {
+                errors.push({ type: '句子过长', category: '长难句', original: s.substring(0, 50) + '...', userTranslation: `长度${s.length}字`, suggestion: '建议拆分，不超过40字' }); flu -= 2;
+            }
+        });
+
+        // 逻辑
+        if (/虽然.{0,30}但是/.test(translation) || /although.{0,30}but/i.test(translation)) {
+            errors.push({ type: '逻辑搭配不当', category: '逻辑混乱', original: '虽然...但是', userTranslation: '[逻辑问题]', suggestion: '"虽然"和"但是"连用导致逻辑不清晰' }); log -= 5;
+        }
+
+        // 标点
+        if (direction === 'ce' && /，/.test(translation)) {
+            errors.push({ type: '中文标点', category: '长难句', original: '中文逗号",",', userTranslation: '[中文标点]', suggestion: '汉译英应使用英文逗号","' }); fmt -= 2;
+        }
+
+        const total = Math.max(0, Math.round(acc * 0.4 + flu * 0.3 + log * 0.2 + fmt * 0.1));
+        let optimized = translation;
+        if (errors.length > 0) optimized += '\n\n【优化建议】\n' + errors.map(e => '• ' + e.suggestion).join('\n');
+
+        return { scores: { total, accuracy: Math.max(0, acc), fluency: Math.max(0, flu), logic: Math.max(0, log), format: Math.max(0, fmt) }, errors, optimized };
+    }
+
+    // ==================== 报告 ====================
+    function getWeekSubmissions() {
+        const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+        return state.submissions.filter(s => new Date(s.date) >= weekAgo);
+    }
+
+    function updateReport() {
+        const weekSubs = getWeekSubmissions();
+        document.getElementById('report-total').textContent = weekSubs.length + '篇';
+        document.getElementById('report-avg').textContent = weekSubs.length > 0
+            ? (weekSubs.reduce((sum, s) => sum + s.totalScore, 0) / weekSubs.length).toFixed(1) : '--';
+
+        const stats = { 长难句: 0, 中式表达: 0, 用词术语: 0, 逻辑混乱: 0 };
+        weekSubs.forEach(s => s.errors?.forEach(e => { if (stats.hasOwnProperty(e.category)) stats[e.category]++; }));
+        document.getElementById('err-long').textContent = stats.长难句;
+        document.getElementById('err-chinese').textContent = stats.中式表达;
+        document.getElementById('err-term').textContent = stats.用词术语;
+        document.getElementById('err-logic').textContent = stats.逻辑混乱;
+
+        // 雷达图
+        const dims = ['accuracy', 'fluency', 'logic', 'format'];
+        const dimLabels = ['准确性', '流畅性', '逻辑性', '规范性'];
+        const dimColors = ['#3b82f6', '#4ade80', '#a78bfa', '#f472b6'];
+        const dimVals = dims.map(d => weekSubs.length > 0 ? weekSubs.reduce((sum, s) => sum + s[d + 'Score'], 0) / weekSubs.length : 70);
+
+        drawRadarChart(dimLabels, dimVals, dimColors);
+    }
+
+    function drawRadarChart(labels, data, colors) {
+        const canvas = document.getElementById('radarChart');
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        const cx = w / 2, cy = h / 2;
+        const maxR = Math.min(w, h) / 2 - 40;
+        const levels = 5;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // 背景网格
+        ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+        ctx.lineWidth = 1;
+        for (let l = 1; l <= levels; l++) {
+            const r = (l / levels) * maxR;
+            ctx.beginPath();
+            for (let i = 0; i < labels.length; i++) {
+                const angle = (Math.PI * 2 * i / labels.length) - Math.PI / 2;
+                const x = cx + r * Math.cos(angle), y = cy + r * Math.sin(angle);
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.stroke();
+        }
+
+        // 轴线
+        for (let i = 0; i < labels.length; i++) {
+            const angle = (Math.PI * 2 * i / labels.length) - Math.PI / 2;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + maxR * Math.cos(angle), cy + maxR * Math.sin(angle));
+            ctx.stroke();
+        }
+
+        // 标签
+        ctx.font = '12px sans-serif';
+        ctx.fillStyle = '#9ca3af';
+        ctx.textAlign = 'center';
+        for (let i = 0; i < labels.length; i++) {
+            const angle = (Math.PI * 2 * i / labels.length) - Math.PI / 2;
+            const x = cx + (maxR + 20) * Math.cos(angle);
+            const y = cy + (maxR + 20) * Math.sin(angle);
+            ctx.fillText(labels[i], x, y + 4);
+        }
+
+        // 数据多边形
+        ctx.beginPath();
+        for (let i = 0; i < labels.length; i++) {
+            const angle = (Math.PI * 2 * i / labels.length) - Math.PI / 2;
+            const r = (data[i] / 100) * maxR;
+            if (i === 0) ctx.moveTo(cx + r * Math.cos(angle), cy + r * Math.sin(angle));
+            else ctx.lineTo(cx + r * Math.cos(angle), cy + r * Math.sin(angle));
+        }
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(139,92,246,0.2)';
+        ctx.fill();
+        ctx.strokeStyle = '#8b5cf6';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 数据点
+        ctx.fillStyle = '#8b5cf6';
+        for (let i = 0; i < labels.length; i++) {
+            const angle = (Math.PI * 2 * i / labels.length) - Math.PI / 2;
+            const r = (data[i] / 100) * maxR;
+            ctx.beginPath();
+            ctx.arc(cx + r * Math.cos(angle), cy + r * Math.sin(angle), 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    // ==================== 词汇 ====================
+    function updateVocabList() {
+        document.getElementById('vocab-list').innerHTML = VOCABULARY.map(v => `
+            <div class="vocab-detail-card">
+                <div class="vocab-detail-header">
+                    <div>
+                        <div class="vocab-detail-word">${v.word}</div>
+                        <div class="vocab-detail-def">${v.definition}</div>
+                    </div>
+                    ${v.sourceUrl ? `<a href="${v.sourceUrl}" target="_blank" class="source-link">🔗 来源</a>` : ''}
+                </div>
+                <div class="vocab-example vocab-example-cn">${v.example}</div>
+                <div class="vocab-example vocab-example-en" style="margin-top:8px">${v.exampleEn}</div>
+            </div>
+        `).join('');
+    }
+    </script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CATTI二级笔译备考助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        .streak-fire {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body class="text-white font-sans">
+    <!-- 顶部导航 -->
+    <nav class="glass sticky top-0 z-50 px-6 py-4">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                    <span class="text-xl">📝</span>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg">CATTI二级笔译</h1>
+                    <p class="text-xs text-gray-400">备考助手</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <div id="streak-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-500/20 border border-orange-500/30">
+                    <span class="streak-fire">🔥</span>
+                    <span id="streak-count" class="font-bold text-orange-400">0</span>
+                    <span class="text-xs text-gray-400">天</span>
+                </div>
+                <nav class="flex gap-2">
+                    <a href="/" class="px-4 py-2 rounded-lg bg-blue-500/20 text-blue-400 text-sm">首页</a>
+                    <a href="/practice" class="px-4 py-2 rounded-lg hover:bg-white/10 text-gray-300 text-sm transition">练习</a>
+                    <a href="/report" class="px-4 py-2 rounded-lg hover:bg-white/10 text-gray-300 text-sm transition">报告</a>
+                </nav>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <main class="max-w-6xl mx-auto px-6 py-8">
+        <!-- 今日概览 -->
+        <section class="mb-8">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                <span>✨</span>
+                <span id="current-date" class="gradient-text">今日任务</span>
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 连续学习 -->
+                <div class="glass rounded-2xl p-6 card-hover transition-all duration-300">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-4xl">🔥</span>
+                        <span class="px-3 py-1 rounded-full bg-green-500/20 text-green-400 text-xs">学习中</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-1">连续学习</p>
+                    <p class="text-3xl font-bold text-green-400"><span id="home-streak">0</span> 天</p>
+                </div>
+
+                <!-- 今日进度 -->
+                <div class="glass rounded-2xl p-6 card-hover transition-all duration-300">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-4xl">📋</span>
+                        <span id="today-status" class="px-3 py-1 rounded-full bg-yellow-500/20 text-yellow-400 text-xs">进行中</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-1">今日进度</p>
+                    <p class="text-3xl font-bold"><span id="home-completed">0</span> / <span class="text-gray-500">2</span></p>
+                    <div class="mt-3 h-2 bg-white/10 rounded-full overflow-hidden">
+                        <div id="home-progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- 本周平均分 -->
+                <div class="glass rounded-2xl p-6 card-hover transition-all duration-300">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-4xl">📊</span>
+                        <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-400 text-xs">本周</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-1">平均得分</p>
+                    <p class="text-3xl font-bold text-purple-400"><span id="home-avg-score">--</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 今日练习入口 -->
+        <section class="mb-8">
+            <div class="glass rounded-2xl p-6">
+                <h3 class="text-xl font-bold mb-4">📚 今日练习</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- 英译汉 -->
+                    <div id="ec-card" class="relative rounded-xl bg-gradient-to-br from-blue-600/20 to-cyan-600/20 border border-blue-500/30 p-5 cursor-pointer card-hover transition-all duration-300 hover:border-blue-400">
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-2xl">🇬🇧</span>
+                                <div>
+                                    <h4 class="font-bold text-blue-400">英译汉</h4>
+                                    <p class="text-xs text-gray-400">English → Chinese</p>
+                                </div>
+                            </div>
+                            <span id="ec-status" class="px-2 py-1 rounded text-xs bg-yellow-500/20 text-yellow-400">待完成</span>
+                        </div>
+                        <p class="text-sm text-gray-300">点击开始今日英译汉练习</p>
+                        <p class="text-xs text-gray-500 mt-2">建议用时：60分钟</p>
+                    </div>
+
+                    <!-- 汉译英 -->
+                    <div id="ce-card" class="relative rounded-xl bg-gradient-to-br from-green-600/20 to-emerald-600/20 border border-green-500/30 p-5 cursor-pointer card-hover transition-all duration-300 hover:border-green-400">
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-2xl">🇨🇳</span>
+                                <div>
+                                    <h4 class="font-bold text-green-400">汉译英</h4>
+                                    <p class="text-xs text-gray-400">Chinese → English</p>
+                                </div>
+                            </div>
+                            <span id="ce-status" class="px-2 py-1 rounded text-xs bg-yellow-500/20 text-yellow-400">待完成</span>
+                        </div>
+                        <p class="text-sm text-gray-300">点击开始今日汉译英练习</p>
+                        <p class="text-xs text-gray-500 mt-2">建议用时：60分钟</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 今日词汇 -->
+        <section class="mb-8">
+            <div class="glass rounded-2xl p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold flex items-center gap-2">
+                        <span>📖</span>
+                        <span>今日政经词汇</span>
+                    </h3>
+                    <span class="text-xs text-gray-400">每日10个二笔必备</span>
+                </div>
+                <div id="vocab-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <!-- 词汇卡片会动态插入 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 快捷入口 -->
+        <section>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <a href="/practice" class="glass rounded-xl p-5 flex items-center gap-4 card-hover transition-all duration-300">
+                    <span class="text-3xl">✍️</span>
+                    <div>
+                        <h4 class="font-bold">继续练习</h4>
+                        <p class="text-xs text-gray-400">完成今日任务</p>
+                    </div>
+                </a>
+                <a href="/report" class="glass rounded-xl p-5 flex items-center gap-4 card-hover transition-all duration-300">
+                    <span class="text-3xl">📈</span>
+                    <div>
+                        <h4 class="font-bold">学习报告</h4>
+                        <p class="text-xs text-gray-400">查看进步轨迹</p>
+                    </div>
+                </a>
+                <div id="weekly-mock-btn" class="glass rounded-xl p-5 flex items-center gap-4 card-hover transition-all duration-300 cursor-pointer">
+                    <span class="text-3xl">📝</span>
+                    <div>
+                        <h4 class="font-bold">每周模考</h4>
+                        <p class="text-xs text-gray-400">周六、周日开放</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="glass mt-12 py-6 text-center text-gray-500 text-sm">
+        <p>CATTI二级笔译备考助手 | 学习使我快乐 🎉</p>
+    </footer>
+
+    <script>
+        // 全局状态
+        let dailyData = null;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadDailyData();
+            await loadVocab();
+            setupEventListeners();
+        });
+
+        // 加载每日数据
+        async function loadDailyData() {
+            try {
+                const res = await fetch('/api/daily');
+                dailyData = await res.json();
+
+                // 更新日期
+                document.getElementById('current-date').textContent = dailyData.date + ' 任务';
+
+                // 更新练习状态
+                updatePracticeStatus();
+
+                // 加载统计数据
+                await loadStats();
+
+                // 点击卡片跳转
+                document.getElementById('ec-card').onclick = () => {
+                    sessionStorage.setItem('current_direction', 'ec');
+                    sessionStorage.setItem('practice_id', dailyData.practice.id);
+                    window.location.href = '/practice';
+                };
+                document.getElementById('ce-card').onclick = () => {
+                    sessionStorage.setItem('current_direction', 'ce');
+                    sessionStorage.setItem('practice_id', dailyData.practice.id);
+                    window.location.href = '/practice';
+                };
+
+            } catch (err) {
+                console.error('加载失败:', err);
+            }
+        }
+
+        // 更新练习状态显示
+        function updatePracticeStatus() {
+            if (!dailyData) return;
+
+            const ecDone = dailyData.practice.ec_completed;
+            const ceDone = dailyData.practice.ce_completed;
+
+            // EC状态
+            const ecStatus = document.getElementById('ec-status');
+            ecStatus.className = ecDone
+                ? 'px-2 py-1 rounded text-xs bg-green-500/20 text-green-400'
+                : 'px-2 py-1 rounded text-xs bg-yellow-500/20 text-yellow-400';
+            ecStatus.textContent = ecDone ? '已完成' : '待完成';
+
+            // CE状态
+            const ceStatus = document.getElementById('ce-status');
+            ceStatus.className = ceDone
+                ? 'px-2 py-1 rounded text-xs bg-green-500/20 text-green-400'
+                : 'px-2 py-1 rounded text-xs bg-yellow-500/20 text-yellow-400';
+            ceStatus.textContent = ceDone ? '已完成' : '待完成';
+
+            // 更新首页统计
+            const completed = (ecDone ? 1 : 0) + (ceDone ? 1 : 0);
+            document.getElementById('home-completed').textContent = completed;
+            document.getElementById('home-progress-bar').style.width = (completed / 2 * 100) + '%';
+
+            // 更新今日状态标签
+            const todayStatus = document.getElementById('today-status');
+            if (completed === 2) {
+                todayStatus.className = 'px-3 py-1 rounded-full bg-green-500/20 text-green-400 text-xs';
+                todayStatus.textContent = '已完成';
+            } else {
+                todayStatus.className = 'px-3 py-1 rounded-full bg-yellow-500/20 text-yellow-400 text-xs';
+                todayStatus.textContent = '进行中';
+            }
+        }
+
+        // 加载统计数据
+        async function loadStats() {
+            try {
+                // 加载连续天数
+                const statusRes = await fetch('/api/status');
+                const status = await statusRes.json();
+
+                document.getElementById('streak-count').textContent = status.streak;
+                document.getElementById('home-streak').textContent = status.streak;
+
+                // 加载周报获取平均分
+                const reportRes = await fetch('/api/report/weekly');
+                const report = await reportRes.json();
+
+                if (report.has_practice) {
+                    document.getElementById('home-avg-score').textContent = report.avg_score;
+                }
+
+            } catch (err) {
+                console.error('统计加载失败:', err);
+            }
+        }
+
+        // 加载词汇
+        async function loadVocab() {
+            try {
+                const res = await fetch('/api/vocab');
+                const vocab = await res.json();
+
+                const container = document.getElementById('vocab-list');
+                container.innerHTML = vocab.map(v => `
+                    <div class="bg-white/5 rounded-lg p-3 hover:bg-white/10 transition cursor-pointer"
+                         onclick="showVocabDetail('${v.word}', '${v.definition}', \`${v.example.replace(/`/g, '\\`')}\`, \`${(v.example_en || '').replace(/`/g, '\\`')}\`${v.source_url ? `, '${v.source_url}'` : ''})'">
+                        <p class="font-bold text-sm text-blue-400 mb-1">${v.word}</p>
+                        <p class="text-xs text-gray-400">${v.definition}</p>
+                        ${v.source_url ? `<a href="${v.source_url}" target="_blank" onclick="event.stopPropagation();" class="text-xs text-blue-500 hover:text-blue-400 mt-1 inline-block">🔗 来源</a>` : ''}
+                    </div>
+                `).join('');
+
+            } catch (err) {
+                console.error('词汇加载失败:', err);
+            }
+        }
+
+        // 显示词汇详情
+        function showVocabDetail(word, def, example, exampleEn, sourceUrl) {
+            let msg = `${word}\n\n${def}\n\n例句：\n${example}\n\n${exampleEn || ''}`;
+            if (sourceUrl) {
+                msg += `\n\n参考来源：\n${sourceUrl}`;
+            }
+            alert(msg);
+        }
+
+        // 事件监听
+        function setupEventListeners() {
+            // 每周模考
+            document.getElementById('weekly-mock-btn').onclick = () => {
+                const today = new Date();
+                const day = today.getDay();
+                if (day === 0 || day === 6) {
+                    alert('周末模考功能开发中...');
+                } else {
+                    alert('每周模考在周六、周日开放！');
+                }
+            };
+        }
+    </script>
+</body>
+</html>
